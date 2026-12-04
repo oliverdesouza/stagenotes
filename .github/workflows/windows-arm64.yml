@@ -5,7 +5,7 @@ name: Windows ARM64
 
 on:
   push:
-    branches: [release]
+    branches: [release, main]
   pull_request:
     paths:
       - .github/workflows/windows-arm64.yml
@@ -27,7 +27,7 @@ jobs:
     # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
     uses: storytold/craft-common-actions/.github/workflows/windows-arm64.yml@main
     with:
-      app-name: deckcraft
-      app-dir: DeckCraft
-      install-relative-path: Programs/ArtCraft/DeckCraft
+      app-name: stagenotes
+      app-dir: StageNotes
+      install-relative-path: Programs/ArtCraft/StageNotes
       install-scope: perUser

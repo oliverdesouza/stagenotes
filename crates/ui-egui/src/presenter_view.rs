@@ -232,6 +232,12 @@ fn pictures_and_notes(ui: &mut egui::Ui, model: &PresenterModel<'_>, aspect: f32
                 Button::command(ShowCommands::NotesLarger).label(Word::plain("A+")).show(ui);
             });
             let mut notes = crate::notes::to_notes(model.notes);
+            // A line break inside a paragraph (Shift+Enter) arrives as U+000B, which has no glyph: show it as a new line.
+            for run in notes.paragraphs.iter_mut().flat_map(|paragraph| paragraph.runs.iter_mut()) {
+                if run.text.contains('\u{b}') {
+                    run.text = run.text.replace('\u{b}', "\n");
+                }
+            }
             Stack::new().fill().scroll(Scroll::vertical()).show(ui, |ui, _| {
                 craft::text::ui::notes::NotesEditor::new(Word::plain("Notes"), &mut notes).read_only(true).zoom(model.notes_px / 12.0).show(ui);
             });

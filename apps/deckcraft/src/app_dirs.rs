@@ -4,8 +4,8 @@
 //! In order:
 //! 1. A selected Nightly profile root ([`crate::launch_profile`]): everything lives under it, and
 //!    nothing is read from or written to a stable folder.
-//! 2. The platform convention: macOS `~/Library/Application Support/DeckCraft`, Windows
-//!    `%APPDATA%\DeckCraft`, Linux `$XDG_CONFIG_HOME/deckcraft` or `~/.config/deckcraft`.
+//! 2. The platform convention: macOS `~/Library/Application Support/StageNotes`, Windows
+//!    `%APPDATA%\StageNotes`, Linux `$XDG_CONFIG_HOME/stagenotes` or `~/.config/stagenotes`.
 //!
 //! DeckCraft has no portable mode and no `DECKCRAFT_CONFIG_DIR` override, so the stable resolution
 //! is exactly the one `main.rs` used before the Nightly channel; the `craft-nightly` fence
@@ -49,11 +49,11 @@ pub fn config_dir() -> Option<PathBuf> {
 /// The platform's settings directory. Read from the environment every call, so tests can vary it.
 pub fn platform_dir(env: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
     if cfg!(target_os = "macos") {
-        env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/DeckCraft"))
+        env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/StageNotes"))
     } else if cfg!(windows) {
-        env("APPDATA").map(|a| PathBuf::from(a).join("DeckCraft"))
+        env("APPDATA").map(|a| PathBuf::from(a).join("StageNotes"))
     } else {
-        env("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config"))).map(|c| c.join("deckcraft"))
+        env("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config"))).map(|c| c.join("stagenotes"))
     }
 }
 
@@ -100,11 +100,11 @@ mod tests {
         let env = env(&[("HOME", home), ("APPDATA", r"C:\Users\me\AppData\Roaming"), ("XDG_CONFIG_HOME", "/xdg/config")]);
         let dir = platform_dir(|k| env.get(k).cloned()).expect("a platform directory");
         if cfg!(target_os = "macos") {
-            assert_eq!(dir, PathBuf::from(home).join("Library/Application Support/DeckCraft"));
+            assert_eq!(dir, PathBuf::from(home).join("Library/Application Support/StageNotes"));
         } else if cfg!(windows) {
-            assert_eq!(dir, PathBuf::from(r"C:\Users\me\AppData\Roaming").join("DeckCraft"));
+            assert_eq!(dir, PathBuf::from(r"C:\Users\me\AppData\Roaming").join("StageNotes"));
         } else {
-            assert_eq!(dir, PathBuf::from("/xdg/config").join("deckcraft"));
+            assert_eq!(dir, PathBuf::from("/xdg/config").join("stagenotes"));
         }
     }
 

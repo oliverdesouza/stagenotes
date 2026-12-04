@@ -50,11 +50,11 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "DeckCraft Nightly" } else { "DeckCraft" })
-        .set("FileDescription", if nightly { "DeckCraft Nightly presentations" } else { "DeckCraft presentations" })
+        .set("ProductName", if nightly { "DeckCraft Nightly" } else { "StageNotes" })
+        .set("FileDescription", if nightly { "DeckCraft Nightly presentations" } else { "StageNotes presenter" })
         .set("CompanyName", "Learning Machines LLC")
         .set("LegalCopyright", "Copyright (c) the DeckCraft authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "deckcraft.exe")
+        .set("OriginalFilename", if nightly { "deckcraft.exe" } else { "stagenotes.exe" })
         .set("InternalName", "deckcraft");
     if nightly {
         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.

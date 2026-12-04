@@ -287,7 +287,7 @@ fn main() -> eframe::Result {
     let exit_notice = notice_shown.clone();
     // The engine's first Session chains its panic hook to the platform crash hook.
     let logger = logs::install(NAMES);
-    logs::crash::install("DeckCraft", env!("CARGO_PKG_VERSION"), None);
+    logs::crash::install("StageNotes", env!("CARGO_PKG_VERSION"), None);
     // Nightly is managed by ArtCraft Launcher: no stable self-update helper runs in it.
     if !nightly
         && let Some(done) = craft_update::self_update::finish(&deckcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
@@ -328,7 +328,7 @@ fn main() -> eframe::Result {
             }
         }
     }
-    logs::crash::install("DeckCraft", env!("CARGO_PKG_VERSION"), log_dir);
+    logs::crash::install("StageNotes", env!("CARGO_PKG_VERSION"), log_dir);
     #[cfg(all(unix, not(target_os = "macos")))]
     let backend = match display::choose_from_env() {
         display::Choice::X11 => Backend::X11,

@@ -29,7 +29,7 @@ pub(crate) struct DeckSettings {
 }
 
 impl Settings for DeckSettings {
-    const APP_ID: &'static str = "deckcraft";
+    const APP_ID: &'static str = "stagenotes";
     const SCHEMA_VERSION: u32 = 1;
 }
 
