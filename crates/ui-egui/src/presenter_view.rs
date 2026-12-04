@@ -58,6 +58,8 @@ pub struct PresenterModel<'a> {
     pub notes: &'a TextBody,
     /// Speaker notes size in points, relative to the editor's 12 point document base.
     pub notes_px: f32,
+    /// StageNotes: how the screen is shared between the slide pictures and the notes; see [`notes_layout`].
+    pub notes_layout: u8,
     /// Blank colour covering the audience picture.
     pub blank: Option<Blank>,
     /// Whether this presenter's All slides grid is open.
@@ -152,9 +154,26 @@ pub(crate) fn slide_aspect(aspect: f32) -> f32 {
     if aspect.is_finite() && aspect > 0.0 { aspect } else { 16.0 / 9.0 }
 }
 
+/// StageNotes: the presenter layouts, cycled by the Layout button: their name, the widths of the slide and notes
+/// columns, and the next slide's largest share of the notes column's height.
+type NotesLayout = (&'static str, &'static [craft::behavior::ColumnWidth], f32);
+pub(crate) const NOTES_LAYOUTS: [NotesLayout; 3] = [
+    ("Layout: Normal", &[craft::behavior::ColumnWidth::fill(62.0), craft::behavior::ColumnWidth::fill(38.0)], 0.6),
+    ("Layout: Wide notes", &[craft::behavior::ColumnWidth::fill(45.0), craft::behavior::ColumnWidth::fill(55.0)], 0.4),
+    ("Layout: Notes first", &[craft::behavior::ColumnWidth::fill(35.0), craft::behavior::ColumnWidth::fill(65.0)], 0.25),
+];
+
+/// StageNotes: the layout a new show opens with (Notes first).
+pub(crate) const NOTES_LAYOUT_DEFAULT: u8 = 2;
+
+/// The layout at `index`, falling back to the default for an index out of range.
+pub(crate) fn notes_layout(index: u8) -> NotesLayout {
+    NOTES_LAYOUTS.get(usize::from(index)).copied().unwrap_or(NOTES_LAYOUTS[usize::from(NOTES_LAYOUT_DEFAULT)])
+}
+
 fn pictures_and_notes(ui: &mut egui::Ui, model: &PresenterModel<'_>, aspect: f32, out: &mut Vec<Command>) {
-    const COLUMNS: &[craft::behavior::ColumnWidth] = &[craft::behavior::ColumnWidth::fill(62.0), craft::behavior::ColumnWidth::fill(38.0)];
-    Grid::new(COLUMNS).fill().gap(Gap::Section).cells(CellAlign::Top).show(ui, |ui, _| {
+    let (layout_label, columns, next_cap) = notes_layout(model.notes_layout);
+    Grid::new(columns).fill().gap(Gap::Section).cells(CellAlign::Top).show(ui, |ui, _| {
         Stack::new().fill().show(ui, |ui, cx| {
             let room = ui.available_size();
             let zoom_label = cx.env.resolve(&Word::plain("Zoom").into());
@@ -210,7 +229,7 @@ fn pictures_and_notes(ui: &mut egui::Ui, model: &PresenterModel<'_>, aspect: f32
             let room = ui.available_size();
             let end = cx.env.resolve(&Word::plain("End of slide show").into());
             // Production's cap (next preview: at most 60% of the column); see the ruling above.
-            Stack::new().fill_width().room_height(room.y * 0.6).show(ui, |ui, _| {
+            Stack::new().fill_width().room_height(room.y * next_cap).show(ui, |ui, _| {
                 Picture::painter(Word::plain("Next slide"), ThumbAspect::from_ratio(aspect), |cx, rect| match model.next {
                     NextPic::Shown(texture) => cx.picture(texture.id, rect, texture.uv(), 0.0),
                     NextPic::Pending | NextPic::End => {
@@ -230,6 +249,7 @@ fn pictures_and_notes(ui: &mut egui::Ui, model: &PresenterModel<'_>, aspect: f32
                 Button::command(ShowCommands::NotesSmaller).label(Word::plain("A-")).show(ui);
                 Text::new(format!("{:.0}", model.notes_px)).shade(Shade::Muted).show(ui);
                 Button::command(ShowCommands::NotesLarger).label(Word::plain("A+")).show(ui);
+                Button::command(ShowCommands::NotesLayout).label(Word::plain(layout_label)).show(ui);
             });
             let mut notes = crate::notes::to_notes(model.notes);
             // A line break inside a paragraph (Shift+Enter) arrives as U+000B, which has no glyph: show it as a new line.
@@ -239,7 +259,12 @@ fn pictures_and_notes(ui: &mut egui::Ui, model: &PresenterModel<'_>, aspect: f32
                 }
             }
             Stack::new().fill().scroll(Scroll::vertical()).show(ui, |ui, _| {
-                craft::text::ui::notes::NotesEditor::new(Word::plain("Notes"), &mut notes).read_only(true).zoom(model.notes_px / 12.0).show(ui);
+                let shown =
+                    craft::text::ui::notes::NotesEditor::new(Word::plain("Notes"), &mut notes).read_only(true).zoom(model.notes_px / 12.0).show(ui);
+                // StageNotes: the presenter's notes are for reading only. A click in them must not give them the
+                // keyboard, or the clicker and arrow keys stop moving the slides: a cover over them takes the clicks, and
+                // the mouse wheel and a finger drag still scroll them.
+                let _ = ui.interact(shown.response.rect, shown.response.id.with("stagenotes-read-only"), egui::Sense::click());
             });
         });
     });

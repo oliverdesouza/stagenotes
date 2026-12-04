@@ -80,6 +80,8 @@ pub struct Show {
     timer: PresenterTimer,
     /// Speaker-notes size in presenter view, in points.
     notes_px: f32,
+    /// StageNotes: the presenter layout, an index into `presenter_view::NOTES_LAYOUTS`.
+    notes_layout: u8,
     timings: Vec<(usize, f64)>,
     last_move: f64,
     /// Leftover fraction of a discrete wheel line. High-resolution and free-spin wheels send
@@ -235,6 +237,7 @@ impl Show {
             show_start: 0.0,
             timer: PresenterTimer::start(0.0),
             notes_px: NOTES_DEFAULT,
+            notes_layout: crate::presenter_view::NOTES_LAYOUT_DEFAULT,
             timings: vec![],
             last_move: 0.0,
             wheel_carry: 0.0,

@@ -78,6 +78,9 @@ pub(crate) enum ShowCommands {
     /// Increase speaker-note text size.
     #[command(label = "Larger notes", default = "]")]
     NotesLarger,
+    /// StageNotes: switch between the presenter layouts, from slide-first to notes-first.
+    #[command(label = "Notes layout", default = "L")]
+    NotesLayout,
     /// End the show from a control or automation request.
     #[command(label = "End show")]
     End,
@@ -221,6 +224,10 @@ pub(crate) fn run_command(
         }
         TimerReset => {
             show.timer.reset(now);
+            None
+        }
+        NotesLayout => {
+            show.notes_layout = (show.notes_layout + 1) % crate::presenter_view::NOTES_LAYOUTS.len() as u8;
             None
         }
         NotesSmaller | NotesLarger => {

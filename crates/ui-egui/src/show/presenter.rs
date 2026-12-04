@@ -120,6 +120,7 @@ pub(super) fn presenter_pass(ui: &mut Ui, app: &mut crate::SlideApp, show: &mut 
                 paused: show.timer.paused(),
                 notes: doc.slides.get(show.state.slide).map_or(&empty_notes, |slide| &slide.notes),
                 notes_px: show.notes_px,
+                notes_layout: show.notes_layout,
                 blank: show.blank,
                 grid: show.presenter_grid,
                 zoom_armed: show.zoom_arm,
@@ -135,7 +136,7 @@ pub(super) fn presenter_pass(ui: &mut Ui, app: &mut crate::SlideApp, show: &mut 
                 },
                 slides: super::GridSource::Deck { doc, thumbs: &thumbs, source: &source },
             };
-            ViewportWindow::new(Word::plain("Presenter View — DeckCraft"))
+            ViewportWindow::new(Word::plain("Presenter View — StageNotes"))
                 .kind(ViewportWindowKind::App)
                 // The view lays itself out over the window's room: the pictures, notes and slide grid fit it, and the
                 // notes and the grid scroll themselves.

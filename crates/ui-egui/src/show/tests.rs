@@ -451,6 +451,36 @@ fn presenter_navigation_uses_its_own_keyboard_events() {
     assert!(harness.state().show.is_none(), "Escape from Presenter View ends the show");
 }
 
+/// StageNotes: a click in the presenter's notes must not stop the keys from moving the slides.
+#[test]
+fn presenter_keys_still_navigate_after_clicking_the_notes() {
+    use egui_kittest::kittest::Queryable;
+
+    let mut session = deckcraft_engine::Session::with_new();
+    session.execute("slide.new", &json!({})).unwrap();
+    session.execute("slide.new", &json!({})).unwrap();
+    for index in 0..3 {
+        session.execute("slide.notes", &json!({"index": index, "text": "Speaker notes to read while presenting"})).unwrap();
+    }
+    let doc = session.active().unwrap().doc.clone();
+    let mut harness = harness_with(session, Services::default(), egui_kittest::Harness::builder().with_size(vec2(1100.0, 700.0)), |_| {});
+    harness.state_mut().show = Some(Show::new(&doc, 0, false, true));
+    harness.run_steps(3);
+    // The notes editor and its text run both carry the text; the first is the editor.
+    let notes = harness.query_all_by_value("Speaker notes to read while presenting").next().expect("the notes are shown");
+    notes.click();
+    harness.run_steps(2);
+    for (key, slide) in [(egui::Key::ArrowRight, 1), (egui::Key::Space, 2), (egui::Key::ArrowLeft, 1), (egui::Key::PageUp, 0)] {
+        harness.key_press(key);
+        harness.run_steps(2);
+        assert_eq!(harness.state().show.as_ref().unwrap().state.slide, slide, "presenter key {key:?} after a click in the notes");
+    }
+    let layout = harness.state().show.as_ref().unwrap().notes_layout;
+    harness.key_press(egui::Key::L);
+    harness.run_steps(2);
+    assert_ne!(harness.state().show.as_ref().unwrap().notes_layout, layout, "L switches the presenter layout");
+}
+
 #[test]
 fn slideshow_navigation_advances_once_with_presenter_view() {
     use egui_kittest::kittest::Queryable;

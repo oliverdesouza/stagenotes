@@ -375,6 +375,7 @@ mod tests {
                                     paused: snapshot.paused,
                                     notes: &snapshot.notes,
                                     notes_px: snapshot.notes_px,
+                                    notes_layout: crate::presenter_view::NOTES_LAYOUT_DEFAULT,
                                     blank: None,
                                     grid: snapshot.grid,
                                     zoom_armed: snapshot.zoom_armed,
