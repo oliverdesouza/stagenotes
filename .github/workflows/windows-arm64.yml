@@ -5,7 +5,7 @@ name: Windows ARM64
 
 on:
   push:
-    branches: [release, main]
+    branches: [release]
   pull_request:
     paths:
       - .github/workflows/windows-arm64.yml
