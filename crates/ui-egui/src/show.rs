@@ -80,6 +80,9 @@ pub struct Show {
     timer: PresenterTimer,
     /// Speaker-notes size in presenter view, in points.
     notes_px: f32,
+    /// StageNotes: a video or sound on the current slide is loading or playing. As in PowerPoint, an After: timing waits
+    /// for it, so an automatic advance does not cut the clip off.
+    slide_media_playing: bool,
     /// StageNotes: the presenter layout, an index into `presenter_view::NOTES_LAYOUTS`.
     notes_layout: u8,
     timings: Vec<(usize, f64)>,
@@ -237,6 +240,7 @@ impl Show {
             show_start: 0.0,
             timer: PresenterTimer::start(0.0),
             notes_px: NOTES_DEFAULT,
+            slide_media_playing: false,
             notes_layout: crate::presenter_view::NOTES_LAYOUT_DEFAULT,
             timings: vec![],
             last_move: 0.0,
@@ -362,7 +366,8 @@ impl Show {
             let n_steps = self.timeline(doc).steps();
             let step_due = self.autoplay && cur_step < n_steps && idle > AUTOPLAY_DELAY;
             let holding = self.clock_navigation_held();
-            if !holding && (step_due || (!self.rehearse && self.state.auto_advance_due(doc, idle) && !self.ended)) {
+            let advance_due = !self.rehearse && !self.slide_media_playing && self.state.auto_advance_due(doc, idle) && !self.ended;
+            if !holding && (step_due || advance_due) {
                 actions.push(self.state.next(doc));
             } else if self.preview_only && cur_step >= n_steps && idle > PREVIEW_DELAY {
                 return false;
@@ -659,7 +664,8 @@ impl Show {
                     && !self.ended
                     && let Some(after) = self.state.advance_after(doc)
                 {
-                    consider(idle_from + after);
+                    // While the slide's clip plays, look again shortly: the advance waits for it to end.
+                    consider(if self.slide_media_playing { now + 0.25 } else { idle_from + after });
                 }
             }
             if self.preview_only && self.state.step >= timeline.steps() {

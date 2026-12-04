@@ -1,6 +1,6 @@
 use super::commands::{ShowCommands, ShowWindow, run_command};
 use super::frames::{self, ShowFrameOptions};
-use super::media::{media_bar_height, media_bar_target, run_media_cues, shapes_under_pointer, show_media};
+use super::media::{media_bar_height, media_bar_target, run_media_cues, shapes_under_pointer, show_media, track_slide_media};
 use super::presenter::{PresenterTimer, presenter_pass};
 use super::tool::{Out, ShowTool};
 use super::{Blank, PresenterStart, Show, ShowZoomInputs, SlideApp, bars, grid};
@@ -509,6 +509,7 @@ fn advance(app: &mut SlideApp, show: &mut Show, doc_uid: u64, doc: &Presentation
     }
     show_media(app, show, doc_uid, doc);
     run_media_cues(app, show, doc_uid, doc);
+    track_slide_media(app, show, doc);
 }
 
 fn finish(app: &mut SlideApp, mut show: Show, now: f64, keep: bool) {

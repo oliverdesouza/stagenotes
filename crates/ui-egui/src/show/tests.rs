@@ -622,6 +622,26 @@ fn a_transition_keeps_the_old_slide_in_its_own_texture() {
 
 /// #2089: a slide's With Previous entrance waits for the slide's transition to finish, as in
 /// PowerPoint, instead of playing under it.
+/// StageNotes: an After: timing waits for the slide's video, as in PowerPoint, so a one-second timing does not cut a
+/// long clip off; once the clip ends the slide moves on.
+#[test]
+fn after_timing_waits_for_the_slides_video() {
+    let mut s = deckcraft_engine::Session::with_new();
+    s.execute("slide.new", &json!({})).unwrap();
+    s.execute("transition.timing", &json!({"index": 0, "onClick": false, "after": 1000})).unwrap();
+    let doc = s.active().unwrap().doc.clone();
+    let mut show = Show::new(&doc, 0, false, false);
+    let mut actions = Vec::new();
+    show.slide_media_playing = true;
+    assert!(show.queue_clock_actions(&doc, 5.0, &mut actions));
+    assert!(actions.is_empty(), "the clip still plays: the slide stays");
+    let wake = show.next_wake(&doc, 5.0).expect("the show looks again while the clip plays");
+    assert!(wake > 5.0 && wake < 6.0, "it looks again soon, not at the old deadline");
+    show.slide_media_playing = false;
+    assert!(show.queue_clock_actions(&doc, 5.0, &mut actions));
+    assert!(!actions.is_empty(), "the clip ended and the time is up: the slide moves on");
+}
+
 #[test]
 fn animations_start_after_the_slides_transition() {
     let mut s = deckcraft_engine::Session::with_new();

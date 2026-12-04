@@ -53,6 +53,11 @@ pub(super) fn show_media(app: &mut SlideApp, show: &mut Show, doc_uid: u64, doc:
     }
 }
 
+/// StageNotes: note whether a clip on the current slide is loading or playing, so an After: timing waits for it.
+pub(super) fn track_slide_media(app: &SlideApp, show: &mut Show, doc: &Presentation) {
+    show.slide_media_playing = !show.ended && crate::media::slide_media(doc, show.state.slide).iter().any(|(id, _, _)| app.media.is_playing(*id));
+}
+
 /// Carry out the media effects the show's steps set off: Play starts from the beginning unless
 /// the clip is already playing, Pause toggles, Stop stops.
 pub(super) fn run_media_cues(app: &mut SlideApp, show: &mut Show, doc_uid: u64, doc: &Presentation) {
